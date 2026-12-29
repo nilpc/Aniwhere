@@ -1,17 +1,23 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
+import "./apps/web/compile.mjs";
+import { serveClip } from "./tools/clip.mjs";
 const files = {
+  "/media/neon-ronin.m3u8": "application/vnd.apple.mpegurl",
+  "/season.webp": "image/webp",
+  "/streaming.js": "text/javascript",
   "/site.js": "text/javascript",
   "/site.css": "text/css",
   "/catalog.json": "application/json",
-  "/hero.png": "image/png",
-  "/scenes.png": "image/png",
-  "/atlas.png": "image/png",
+  "/hero.webp": "image/webp",
+  "/scenes.webp": "image/webp",
+  "/atlas.webp": "image/webp",
 };
 http
   .createServer(async (req, res) => {
     const url = req.url.split("?")[0];
     res.setHeader("X-Content-Type-Options", "nosniff");
+    if (url === "/media/neon-ronin.mp4") return serveClip(req, res);
     if (url === "/") {
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       return res.end(

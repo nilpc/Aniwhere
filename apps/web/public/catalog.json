@@ -54,5 +54,33 @@
     "genre": "Sci-Fi",
     "type": "Movie",
     "story": "An abandoned machine answers a distress call from the only pilot it ever trusted."
+  },
+  {
+    "id": 8,
+    "title": "Breakwater",
+    "genre": "Sports",
+    "type": "Series",
+    "story": "A rookie surfer enters a midnight race to save the coastal club that raised him."
+  },
+  {
+    "id": 9,
+    "title": "Eclipse Court",
+    "genre": "Fantasy",
+    "type": "Series",
+    "story": "On the night of a blood moon, the queen’s last knight must choose between her crown and her missing sister."
+  },
+  {
+    "id": 10,
+    "title": "Orbit Letters",
+    "genre": "Sci-Fi",
+    "type": "Movie",
+    "story": "An astronaut near the edge of the solar system receives letters from a planet that no longer exists."
+  },
+  {
+    "id": 11,
+    "title": "The Lantern Keeper",
+    "genre": "Fantasy",
+    "type": "Series",
+    "story": "Each autumn, a keeper and a white fox guide lost spirits home. This year one wants to stay."
   }
 ]

@@ -3,17 +3,26 @@
   "scripts": {
     "build": "next build",
     "dev": "next dev",
-    "start": "next start"
+    "start": "next start",
+    "prebuild": "node compile.mjs",
+    "predev": "node compile.mjs",
+    "promo:studio": "remotion studio promos/index.tsx",
+    "promo:render": "remotion render promos/index.tsx NeonRonin out/neon-ronin.mp4"
   },
   "dependencies": {
     "next": "^16.0.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "framer-motion": "^12.23.0",
+    "remotion": "4.0.552",
+    "@remotion/player": "4.0.552"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
     "@types/node": "^22",
     "@types/react": "^19",
-    "@types/react-dom": "^19"
+    "@types/react-dom": "^19",
+    "@remotion/cli": "4.0.552",
+    "esbuild": "0.28.1"
   }
 }
