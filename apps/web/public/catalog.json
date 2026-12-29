@@ -1,0 +1,58 @@
+[
+  {
+    "id": 0,
+    "title": "Frostbound",
+    "genre": "Fantasy",
+    "type": "Series",
+    "story": "A storm chaser inherits the power to freeze time. Each second he steals brings the mountain spirits closer."
+  },
+  {
+    "id": 1,
+    "title": "Autumn Blade",
+    "genre": "Action",
+    "type": "Movie",
+    "story": "With one night left before winter, a wandering swordswoman races to break the curse on her village."
+  },
+  {
+    "id": 2,
+    "title": "Violet Circuit",
+    "genre": "Sci-Fi",
+    "type": "Series",
+    "story": "A street racer slips through the city’s surveillance grid to deliver a memory someone killed to erase."
+  },
+  {
+    "id": 3,
+    "title": "Wildwood",
+    "genre": "Fantasy",
+    "type": "Series",
+    "story": "An archer follows a white stag beyond the last marked trail, into a forest that remembers her name."
+  },
+  {
+    "id": 4,
+    "title": "Sky Corsairs",
+    "genre": "Adventure",
+    "type": "Series",
+    "story": "A runaway pilot gathers an unlikely crew to chart the floating islands above a sea of clouds."
+  },
+  {
+    "id": 5,
+    "title": "Neon Ronin",
+    "genre": "Action",
+    "type": "Series",
+    "story": "In a neon-drenched Tokyo where machines rule the streets, a lone samurai hunts the ghosts of his past."
+  },
+  {
+    "id": 6,
+    "title": "April Crossing",
+    "genre": "Romance",
+    "type": "Movie",
+    "story": "Two strangers keep meeting on the last train of spring, one year apart."
+  },
+  {
+    "id": 7,
+    "title": "Titan Zero",
+    "genre": "Sci-Fi",
+    "type": "Movie",
+    "story": "An abandoned machine answers a distress call from the only pilot it ever trusted."
+  }
+]
