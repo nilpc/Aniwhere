@@ -14,7 +14,18 @@ Reviewed the project playbook against the actual Edge layouts and selected the f
 | Codex Audit | Direct source review and staging retests. See [release evidence](release.md). No independent CLI review was run. |
 | Cloudflare security audit | Reviewed local delivery and cache checks. No Cloudflare configuration exists here. Edge-specific verification remains a deployment prerequisite if selected. |
 
-## Final player and delivery review
+## Follow-up with the four installed skills
+
+The earlier review missed the project copies in `.agents/skills`. This pass used those versions, whose sources are listed in [SOURCES.md](../.agents/skills/SOURCES.md). The installation does not add website dependencies.
+
+- Astryx CLI 0.7.36 provided MediaTheme guidance. The player uses the existing ink palette for media scrims and controls. The dock has a solid background and the header keeps a darker surface under text.
+- Unslop captured the local browse page before and after the changes. Artwork fallbacks share a neutral background, episode links use a matching SVG icon and the decorative promo canvas is hidden from assistive technology.
+- Hallmark scanned 14 source files and the localhost page. The second rendered sweep returned zero failures. Its five screenshots covered 1280, 1440 and 1920 desktop widths and a 375-pixel phone. The fresh-context reviewer flagged unsupported popularity claims, planned episodes labeled as new releases, narrow movie artwork, obscured numerals and clipped filters. All five were addressed. The revised movie row scrolls, ranks fit beside their posters, and recommendation filters wrap on narrow screens. Tests check all three behaviors.
+- Codex Audit used the direct review path for Codex-authored code. Source and test review covered publication, database ownership and revisions, media access and recovery. Added checkpoint tests for malformed completion and position values and mismatched slot and episode fields. No independent external audit was performed.
+
+Hallmark advisory decisions: retain the 34 off-grid spacing values where they fit the existing compact player and responsive artwork. The full poster is deliberately a button. The accented genre is separate from the heading. The episode loads protected video with a loading state and no unrelated static poster. These four decisions account for the 37 Reflex matches. The single warning about the 38-character synopsis width was accepted because it is a short lead over artwork. Screenshots and direct browser checks confirmed the controls remain visible.
+
+## Earlier player and delivery review
 
 The [project playbook](../SKILL.md) covers nine areas. Taste and UI UX Pro Max informed the desktop and touch checks. The 21st.dev player search was used for comparison only. The existing React player already owns the active media element. Keeping it in place preserves playback state when settings change. The Remotion review covered the 450-frame spotlight source and four existing timelines. No new promotional footage was required.
 

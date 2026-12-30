@@ -2,6 +2,7 @@ import { AbsoluteFill, staticFile, useDelayRender, useCurrentFrame, useVideoConf
 import { useLayoutEffect, useRef } from "react";
 import { backdrop, paint } from "../components/streaming";
 export type PromoProps = { id: number; name: string; accent: string };
+const promoSurface = "#090a0e";
 export const size = { width: 960, height: 540, fps: 30, durationInFrames: 450 };
 export function SpotlightPromo({ id, name, accent }: PromoProps) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -27,8 +28,8 @@ export function SpotlightPromo({ id, name, accent }: PromoProps) {
     if (context) paint(context, id, name, accent, frame / fps);
   }, [id, name, accent, frame, fps]);
   return (
-    <AbsoluteFill style={{ backgroundColor: "#090a0e" }}>
-      <canvas
+    <AbsoluteFill style={{ backgroundColor: promoSurface }}>
+      <canvas aria-hidden="true"
         style={{ width: "100%", height: "100%", maxHeight: "none" }}
         width={size.width}
         height={size.height}

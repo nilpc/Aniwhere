@@ -86,7 +86,7 @@ export function rail(
   action: string,
   icon: Controls["icon"],
 ) {
-  const arrows = ["poster", "resume", "picks", "recent"].includes(
+  const arrows = ["poster", "resume", "picks", "recent", "cinema"].includes(
     mode,
   )
     ? `<div class="railNav"><button aria-label="Previous ${name}" data-act="earlier:${mode}">${icon("left")}</button><button aria-label="Next ${name}" data-act="later:${mode}">${icon("right")}</button></div>`

@@ -287,9 +287,9 @@ click("close");
 const sections = [
   "Featured anime spotlight",
   "Continue Watching",
-  "Top 10 Trending",
-  "Latest Episodes",
-  "Popular This Season",
+  "Top 10 Picks",
+  "Episode Guide",
+  "Seasonal Picks",
   "Browse by Genre",
   "Anime Movies",
   "Upcoming Releases",
@@ -327,8 +327,8 @@ console.log(
   "Nine-section order, episode labels, recommendations, reduced motion and four promo timelines passed",
 );
 
-const latest = root.innerHTML.split("Latest Episodes</h2>")[1].split("</section>")[0];
-const season = root.innerHTML.split("Popular This Season</h2>")[1].split("</section>")[0];
+const latest = root.innerHTML.split("Episode Guide</h2>")[1].split("</section>")[0];
+const season = root.innerHTML.split("Seasonal Picks</h2>")[1].split("</section>")[0];
 const recentIds = [...latest.matchAll(/card-recent-(\d+)/g)].map((m) => m[1]);
 const seasonalIds = [...season.matchAll(/card-seasonal-(\d+)/g)].map((m) => m[1]);
 assert.equal(recentIds.length, 4);

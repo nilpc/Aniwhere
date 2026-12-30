@@ -20,7 +20,7 @@ Keep traffic disabled until the release owner records evidence for every item. C
 - [x] The local monitor returned failure for an absent project. Alert simulations exercised storage, job, request and playback alarms. A backup with missing credentials failed before any upload. The encrypted temporary repository restored PostgreSQL and media.
 - [x] [Deletion replay](operations.md#viewer-deletion-and-recovery) removed a synthetic viewer, profiles, progress, active sessions and a name-based rate limit in a scratch database. Restoring a pre-deletion dump and replaying the ledger entry removed them again. A new registration with the same name survived another replay.
 
-- [x] The full `npm run check` passed 17 responsive layouts, six timed starts, migration recovery and rollback. [Local release evidence](release.md#final-application-audit) includes the prior and candidate image IDs and the temporary snapshot ID.
+- [x] The full `npm run check` passed 17 responsive layouts, six timed starts, migration recovery and rollback. [Local release evidence](release.md#installed-skills-retest) includes the prior and candidate image IDs and the temporary snapshot ID.
 
 ## Remaining verification with the chosen providers
 

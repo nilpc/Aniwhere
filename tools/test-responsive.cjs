@@ -20,6 +20,17 @@ async function check(browser,touch) {
         if(document.documentElement.scrollWidth>innerWidth+1) results.push("page overflow");
         const play=document.querySelector(".hero .primary");
         if (play && !document.querySelector("dialog[open]")) {
+          if (innerWidth<=450) {
+            const movie=document.querySelector(".shelf.cinema .rail .card");
+            if (!movie || movie.getBoundingClientRect().width<innerWidth*.65) results.push("movie card too narrow");
+            const filters=document.querySelector(".choice .filters");
+            if (!filters || filters.scrollWidth>filters.clientWidth+1) results.push("recommendation filters clipped");
+          }
+          for (const number of document.querySelectorAll(".shelf.poster .rank")) {
+            const cover=number.parentElement.querySelector(".cover");
+            if (number.getBoundingClientRect().right>cover.getBoundingClientRect().left+1)
+              results.push("rank overlaps poster "+number.textContent);
+          }
           const dock=document.querySelector(".dock")?.getBoundingClientRect().height || 0;
           if(play.getBoundingClientRect().bottom>innerHeight-dock+1) results.push("play below fold");
         }

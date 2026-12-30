@@ -17,11 +17,23 @@ The earlier Phase 6 run recorded starts of 2173, 2152, 2231, 2197, 2198 and 2200
 
 These are initial engineering gates for the local baseline. Four seconds allows headroom over the measured worst start. The one-percent rebuffer budget is for continuous playback only. Re-baseline on the selected origin, real devices and long-form media with the release owner before setting production targets.
 
+## Installed skills retest
+
+The full `npm run check` passed on headless Edge 159.0.4402.78, including 17 responsive layouts and the new profile and episode binding tests. A second browser resumed after 176 ms. Six starts took 2125, 2176, 2146, 2135, 2145 and 2209 ms. Median startup was 2145.5 ms, maximum 2209 ms, with no stalls or failed starts. Final monitoring showed no alerts or failed or stalled jobs. Tests used local samples and touch emulation.
+
+The [four-skill review](experience.md#follow-up-with-the-four-installed-skills) used the project copies from commit `869456c`. The clean launch test passed, including the simulated API outage. Biome checked 58 files and three dependency audits reported zero known vulnerabilities. The prior images are the pair from the application audit below. Rollback and return to the candidate passed.
+
+| Local evidence | Identifier |
+| --- | --- |
+| API image | `sha256:c9de1d513afea66ac51f1b44a281829cdf35a20ab30bd9484013f0de22b18afd` |
+| Web image | `sha256:04ed24960f228eb84fa91d567d7888a0ad0d19690c2dfeccd4ed8ffcc4f4ce2e` |
+| Temporary Restic drill, 74.164 MiB | `9b7d3411a6b9e168800d3c4c7a26b973c4f1ca55d155902b1d141bdabedeb119` |
+
 ## Final application audit
 
 The complete `npm run check` passed on Edge 159.0.4402.78. All 17 responsive layouts passed. Six starts took 2196, 2243, 2192, 2176, 2249 and 2255 ms. Median startup was 2219.5 ms and the maximum was 2255 ms. All trials completed with zero stalls. The monitor reported zero alerts and no failed or stalled jobs. These results use local fixtures and emulated touch devices.
 
-See [player and delivery findings](experience.md#final-player-and-delivery-review) for changes and skill coverage. Biome checked 57 files. The root, web and API lockfile audits reported zero known vulnerabilities. The first API build caught an incomplete rename in media authorization. The corrected build passed. A separate `npm run check:launch` loopback project verified a fresh catalog, credential rotation, demo file exclusion and a non-cacheable, empty 503 during an API outage.
+See [player and delivery findings](experience.md#earlier-player-and-delivery-review) for changes and skill coverage. Biome checked 57 files. The root, web and API lockfile audits reported zero known vulnerabilities. The first API build caught an incomplete rename in media authorization. The corrected build passed. A separate `npm run check:launch` loopback project verified a fresh catalog, credential rotation, demo file exclusion and a non-cacheable, empty 503 during an API outage.
 
 The test gateway served authorized byte ranges without a local media port configured. The populated rehearsal checked 22 protected media objects. The prior image pair was the candidate in the local launch rehearsal below. Rollback and return to these new Docker image IDs passed.
 

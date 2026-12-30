@@ -218,7 +218,7 @@ function row(name, items, dest = "", mode = "poster") {
         animeCard(
           s,
           mode,
-          name === "Top 10 Trending" ? i + 1 : 0,
+          name === "Top 10 Picks" ? i + 1 : 0,
           progress[s.id] || 0,
           saved.includes(s.id),
           controls,
@@ -301,9 +301,9 @@ function homeSections(watching) {
   return [
     episodeHistory(),
     row(viewer?.signedIn ? "Continue Previews" : "Continue Watching", watching, "", "resume"),
-    row("Top 10 Trending", eligible.slice(0, 10), "Browse"),
-    row("Latest Episodes", fromIds([5, 2, 0, 8]), "", "recent"),
-    row("Popular This Season", fromIds([9, 4, 3]), "", "seasonal"),
+    row("Top 10 Picks", eligible.slice(0, 10), "Browse"),
+    row("Episode Guide", fromIds([5, 2, 0, 8]), "", "recent"),
+    row("Seasonal Picks", fromIds([9, 4, 3]), "", "seasonal"),
     genresRow,
     row(
       "Anime Movies",

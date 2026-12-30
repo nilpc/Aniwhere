@@ -32,7 +32,11 @@ async function safeguards(browser) {
   assert.deepEqual(concurrent.map(r=>r.status()).sort(),[200,409]);
   const fresh=await open(a);
   assert.equal(fresh.revision,1);
-  await viewer(a,write(fresh,9));
+  await viewer(a,{...write(fresh,9),completed:"false"},400);
+  await viewer(a,{...write(fresh,9),position:null},400);
+  // A checkpoint is bound to the original profile and episode, even with conflicting extra fields.
+  await viewer(a,{...write(fresh,9),slot:1,episode:"neon-ronin-s1e2"});
+  assert.equal((await open(a,1,2)).position,0);
   await viewer(a,write(one,1),409);
   assert.equal((await open(a)).position,9);
   assert.equal((await open(a,1)).position,0);

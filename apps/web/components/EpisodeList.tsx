@@ -39,7 +39,7 @@ export default function EpisodeList({entries,seasons}:{entries:Entry[]; seasons:
       const resume = last && !last.completed && last.position > 0;
       return <li key={key}>
         <a href={"/watch/"+key}>
-          <span aria-hidden="true">▶</span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4v16l14-8z"/></svg>
           <b>{number}. {name}</b>
           <time>{last?.completed ? "Watched" : resume ? "Resume "+clock(last.position) : clock(duration)}</time>
         </a>
