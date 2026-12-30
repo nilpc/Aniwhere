@@ -4,8 +4,11 @@ type Title = {
   story: string;
   genre: string;
   type: string;
+  samples?: { key: string; season: number; number: number; duration: number }[];
 };
+type Progress = {key: string; position: number; completed: boolean};
 type Controls = {
+  history: () => Progress[];
   icon: (key: string) => string;
   art: (id: number) => string;
   wide: (id: number) => string;
@@ -28,6 +31,13 @@ export function animeCard(
   if (mode === "recent") {
     const seasons = guide[id];
     if (!seasons?.length) return "";
+    const latest = samples[id]?.at(-1);
+    if (latest) {
+      const {season, number, key} = latest;
+      return `<article class="card"><a class="openCard" id="card-recent-${id}" href="/watch/${key}">
+        <div class="cover ${wide(id)}" ${art(id)}><span class="soon">Sample</span><span class="time">S${season} · E${number}</span></div>
+        <strong>${s.title}</strong><small>${seasons[season-1][number-1]}</small></a></article>`;
+    }
     const season = seasons.length;
     const episodes = seasons[season - 1];
     const ep = episodes.length;
@@ -83,26 +93,26 @@ export function rail(
     : "";
   return `<section class="row ${mode} ${name ? "shelf" : ""}">${name ? `<div class="rowhead"><h2>${icon(mode === "poster" ? "fire" : mode === "resume" ? "clock" : mode === "picks" ? "bookmark" : "film")}${name}</h2>${arrows}${action ? '<button data-act="' + action + '">View all ' + icon("arrow") + "</button>" : ""}</div>` : ""}<div class="cards ${name && arrows ? "rail" : ""}">${contents}</div></section>`;
 }
-const guide: Record<number, string[][]> = {
-  0: [
-    ["The First Freeze", "A Second Borrowed", "Mountain Echoes"],
-    ["The Long Thaw", "White Silence"],
-  ],
-  2: [["Dead Drop", "No Signal", "Last Exit"]],
-  3: [["Beyond the Trail", "The White Stag", "Root and Stone"]],
-  4: [["Lift Off", "The Hidden Archipelago", "Storm Front"]],
-  5: [
-    ["Ghosts of Tokyo", "A Blade in the Rain", "The Silent District"],
-    ["After Midnight", "The Last Signal"],
-  ],
-  8: [["High Tide", "Undertow", "The Night Race"]],
-  9: [["Oath of Blood", "A Missing Crown", "The Red Moon"]],
-};
-export function episodeGuide(id: number, season = 0) {
+const guide: Record<number, string[][]> = {};
+const samples: Record<number, Title["samples"]> = {};
+export function setEpisodes(id: number, seasons: string[][], items?: Title["samples"]) {
+  if (seasons?.length) guide[id] = seasons;
+  samples[id] = items?.filter(item =>
+    /^[a-z0-9-]+$/.test(item.key) && seasons?.[item.season - 1]?.[item.number - 1]
+  ).sort((a,b) => a.season - b.season || a.number - b.number) ?? [];
+}
+export function episodeGuide(id: number, season = 0, history: Progress[] = []) {
   const seasons = guide[id];
   if (!seasons?.[season]) return "";
+  const playable = samples[id]?.filter(item => item.season === season + 1) ?? [];
+  const available = playable.length > 0;
   return `<div class="episodeHead"><h3>Episode guide</h3><select aria-label="Season" id="season">${seasons.map((_, i) => '<option value="' + i + '" ' + (season === i ? "selected" : "") + ">Season " + (i + 1) + "</option>").join("")}</select></div>
-<p class="notice">${seasons[season].length} planned episodes · Full episodes are not available yet.</p>${seasons[season].map((name, i) => `<div class="chapter"><span>${String(i + 1).padStart(2, "0")}</span><i class="sheet" style="--x:${id >= 8 ? (id % 2) * 100 : ((id % 4) * 100) / 3}%;--y:${(Math.floor(id / 4) % 2) * 100}%;${id >= 8 ? "--poster:var(--season);--columns:202%;" : ""}"></i><strong>${name}</strong></div>`).join("")}`;
+<p class="notice">${available ? "Episode samples available · Full episodes are planned." : seasons[season].length + " planned episodes · Full episodes are not available yet."}</p>${seasons[season].map((name, i) => {
+    const sample = playable.find(item => item.number === i + 1);
+    const last = sample && history.find(row => row.key === sample.key);
+    const action = last?.completed ? "Replay sample" : last && last.position > 0 ? "Resume sample" : "Play sample";
+    return `<div class="chapter"><span>${String(i + 1).padStart(2, "0")}</span><i class="sheet" style="--x:${id >= 8 ? (id % 2) * 100 : ((id % 4) * 100) / 3}%;--y:${(Math.floor(id / 4) % 2) * 100}%;${id >= 8 ? "--poster:var(--season);--columns:202%;" : ""}"></i><strong>${sample ? `<a class="sampleLink" href="/watch/${sample.key}">${name} · ${action}</a>` : available ? name + " · Planned" : name}</strong></div>`;
+  }).join("")}`;
 }
 export function titlePage(
   s: Title,
@@ -119,10 +129,11 @@ export function titlePage(
   return `<div class="detailart ${wide(id)}" ${art(id)}></div><article>
 <small>${[s.type, ...genres, upcoming ? "Upcoming" : "15s preview"].join(" · ")}</small>
 <h2>${s.title}</h2><p>${s.story}</p>
-${guide[id] ? `<button class="guideLink" data-act="guide">${icon("film")} ${guide[id].length} ${guide[id].length === 1 ? "season" : "seasons"} · ${guide[id].flat().length} planned episodes ${icon("down")}</button>` : ""}
+${guide[id] ? `<button class="guideLink" data-act="guide">${icon("film")} ${guide[id].length} ${guide[id].length === 1 ? "season" : "seasons"} · ${guide[id].flat().length} ${samples[id]?.length ? "" : "planned "}episodes ${icon("down")}</button>` : ""}
 <div class="actions">${upcoming ? "" : play(id)}${save(id)}</div>
+${samples[id]?.length ? `<a class="sampleLink" href="/title/${id}">Watch episode samples ${icon("right")}</a>` : ""}
 ${upcoming ? '<p class="notice">Release date to be announced. Save this title to find it later.</p>' : `<h3>Preview</h3><button class="episode" data-act="${elapsed ? "restart" : "play"}:${id}"><i class="${wide(id)}" ${art(id)}>${icon("play")}</i><span>${s.title}<small>${elapsed ? "Start over · " + ui.time(elapsed) + " watched" : completed ? "Replay · 0:15" : "Concept preview · 0:15"}</small>${elapsed ? `<progress aria-label="Preview watched" value="${elapsed}" max="15"></progress>` : ""}</span>${icon("right")}</button>`}
-${s.type === "Series" ? '<section id="guide">' + episodeGuide(id, season) + "</section>" : ""}${related ? '<h3>More to explore</h3><div class="related">' + related + "</div>" : ""}</article>`;
+${s.type === "Series" ? '<section id="guide">' + episodeGuide(id, season, ui.history()) + "</section>" : ""}${related ? '<h3>More to explore</h3><div class="related">' + related + "</div>" : ""}</article>`;
 }
 export function listTabs(active: string) {
   return (

@@ -1,5 +1,6 @@
 import {
   episodeGuide,
+  setEpisodes,
   backdrop,
   paint,
   animeCard,
@@ -59,12 +60,13 @@ const art = (id) =>
       "%;--y:" +
       Math.floor(id / 4) * 100 +
       '%"';
-let profile = 0;
+let profile = 0, viewer;
 const names = ["Viewer", "Mika", "Ren"],
   avatars = [0, 2, 5];
 const storageKey = (k) =>
   profile && k !== "activeProfile" ? "local:" + profile + ":" + k : k;
 const read = (k, d) => {
+  if (viewer?.read && k !== "activeProfile") return viewer.read(profile, k, d);
   try {
     return JSON.parse(localStorage.getItem(storageKey(k))) ?? d;
   } catch {
@@ -72,6 +74,7 @@ const read = (k, d) => {
   }
 };
 const write = (k, v) => {
+  if (viewer?.write && k !== "activeProfile") return viewer.write(profile, k, v);
   try {
     localStorage.setItem(storageKey(k), JSON.stringify(v));
   } catch {}
@@ -110,7 +113,7 @@ const letters = {
   I: "M0 0H18V80H0Z",
 };
 function title(s) {
-  if (s.id !== 5) {
+  if (s.id !== 5 || s.title !== "Neon Ronin") {
     if (s.title.length > 18)
       return `<h1 class="longTitle" tabindex="-1">${s.title}</h1>`;
     const [first, ...rest] = s.title.split(" "),
@@ -194,14 +197,17 @@ const play = (id) =>
   `<button class="primary" data-act="play:${id}">${icon("play")}${progress[id] ? "Resume " + time(progress[id]) : "Play Preview"}</button>`;
 function hero() {
   const s = byId(featured[index]);
+  const playable = s.id < 10;
   return `<section class="hero scene${s.id}" aria-label="Featured anime spotlight"><div class="back ${wide(s.id)}" ${art(s.id)}></div>
-${autoplay && !window.matchMedia?.("(prefers-reduced-motion:reduce)").matches ? '<canvas id="heroPreview" width="960" height="540" aria-hidden="true"></canvas><div id="promoHost" aria-hidden="true"></div><button data-act="stopHero" class="stopHero">Stop preview</button>' : ""}<div class="copy" aria-live="polite">
+${playable && autoplay && !window.matchMedia?.("(prefers-reduced-motion:reduce)").matches ? '<canvas id="heroPreview" width="960" height="540" aria-hidden="true"></canvas><div id="promoHost" aria-hidden="true"></div><button data-act="stopHero" class="stopHero">Stop preview</button>' : ""}<div class="copy" aria-live="polite">
 <div class="eyebrow"><i></i>Featured ${s.type}</div>${title(s)}
-<div class="meta">${s.genre}<b></b>${altGenre[s.id]}<span>15s preview</span></div>
-<p>${s.story}</p><div class="actions">${play(s.id)}${save(s.id)}${btn("detail:" + s.id, "About " + s.title, "info", "info")}</div></div>
+<div class="meta">${s.genre}<b></b>${altGenre[s.id]}${s.samples?.length ? `<a class="episodeJump" href="/title/${s.id}">Episode samples ${icon("right")}</a>` : `<span>${playable ? "15s preview" : "Upcoming"}</span>`}</div>
+<p>${s.story}</p><div class="actions">${playable ? play(s.id) : `<button class="primary" data-act="detail:${s.id}">View details</button>`}${save(s.id)}${playable ? btn("detail:" + s.id, "About " + s.title, "info", "info") : ""}</div></div>
 ${featured.length > 1 ? `<div class="slide" role="group" aria-label="Select a featured title">${btn("prev", "Previous spotlight", "left", "round")}${featured.map((id, j) => `<button aria-label="Show ${byId(id).title}" title="${byId(id).title}" data-act="slide:${j}" aria-pressed="${index === j}" class="thumb"><i class="${wide(id)}" ${art(id)}></i><span aria-hidden="true">0${j + 1}</span></button>`).join("")}${btn("next", "Next spotlight", "right", "round")}</div>` : ""}</section>`;
 }
-const controls = { icon, art, wide, save, play, time };
+const controls = { icon, art, wide, save, play, time,
+  history: () => viewer?.history?.(profile) ?? [],
+};
 function row(name, items, dest = "", mode = "poster") {
   if (!items.length) return "";
   return rail(
@@ -223,14 +229,31 @@ function row(name, items, dest = "", mode = "poster") {
     icon,
   );
 }
+const hasEpisode = (id, completed) => controls.history().some(e =>
+  e.titleId === id && e.completed === completed && (completed || e.position > 0));
 const inTab = (id) =>
   listTab === "Watching"
-    ? Boolean(progress[id])
+    ? Boolean(progress[id]) || hasEpisode(id, false)
     : listTab === "Completed"
-      ? finished.includes(id)
+      ? finished.includes(id) || hasEpisode(id, true)
       : listTab === "Planned"
-        ? saved.includes(id) && !progress[id] && !finished.includes(id)
+        ? saved.includes(id) && !progress[id] && !finished.includes(id) && !hasEpisode(id, true) && !hasEpisode(id, false)
         : saved.includes(id);
+function episodeHistory() {
+  const entries = controls.history();
+  const active = entries.filter(e => !e.completed && e.position > 0 && byId(e.titleId)?.samples?.some(item => item.key === e.key) &&
+    /^[a-z0-9-]+$/.test(e.key));
+  if (!active.length) return "";
+  return `<section class="row episodeHistory"><div class="rowhead"><h2>${icon("clock")}Continue Watching</h2></div>
+    <div class="episodeShelf">${active.map(e => `<article>
+      <a href="/watch/${e.key}"><i class="${wide(e.titleId)}" ${art(e.titleId)}></i>
+        <strong>${byId(e.titleId).title} · S${Number(e.season)} E${Number(e.number)}</strong>
+        ${escapeText(e.name)}
+        <progress aria-label="Episode progress" value="${Number(e.position)}" max="${Number(e.duration)}"></progress>
+        <b>${icon("play")} Resume at ${time(e.position)}</b>
+      </a><a href="/watch/${e.key}?start=0">Start Over</a>
+    </article>`).join("")}</div></section>`;
+}
 function homeSections(watching) {
   const genres = [...new Set(catalog.map((s) => s.genre))];
   const eligible = catalog.filter((s) => s.id < 10);
@@ -276,7 +299,8 @@ function homeSections(watching) {
       .join("") +
     "</div></section>";
   return [
-    row("Continue Watching", watching, "", "resume"),
+    episodeHistory(),
+    row(viewer?.signedIn ? "Continue Previews" : "Continue Watching", watching, "", "resume"),
     row("Top 10 Trending", eligible.slice(0, 10), "Browse"),
     row("Latest Episodes", fromIds([5, 2, 0, 8]), "", "recent"),
     row("Popular This Season", fromIds([9, 4, 3]), "", "seasonal"),
@@ -347,15 +371,21 @@ function searchSuggestions() {
   );
 }
 let order = "Featured";
+function matchingEpisodes(s) {
+  const term = query.trim().toLowerCase();
+  if (page !== "Search" || !term) return [];
+  return (s.samples ?? []).filter(({key, season, number}) =>
+    /^[a-z0-9-]+$/.test(key) && s.seasons?.[season-1]?.[number-1]?.toLowerCase().includes(term));
+}
 function filtered() {
   return catalog.filter(
     (s) =>
       (page !== "Movies" || s.type === "Movie") &&
       (page !== "My List" || inTab(s.id)) &&
       (genre === "All" || s.genre === genre) &&
-      [s.title, s.genre, altGenre[s.id], s.type].some((value) =>
-        value.toLowerCase().includes(query.trim().toLowerCase()),
-      ),
+      ([s.title, s.genre, altGenre[s.id], s.type].some((value) =>
+        value.toLowerCase().includes(escapeText(query.trim()).toLowerCase()),
+      ) || matchingEpisodes(s).length > 0),
   );
 }
 function results() {
@@ -364,10 +394,14 @@ function results() {
   const items = filtered();
   if (order === "A–Z") items.sort((a, b) => a.title.localeCompare(b.title));
   if (order === "Z–A") items.sort((a, b) => b.title.localeCompare(a.title));
-  if (items.length)
-    return row("", items, "", page === "Movies" ? "cinema" : "poster");
+  if (items.length) {
+    const matches = items.flatMap(s => matchingEpisodes(s).map(({key, season, number}) =>
+      `<a class="sampleLink" href="/watch/${key}">${s.title} · S${season} E${number} · ${escapeText(s.seasons[season-1][number-1])} · Sample</a>`));
+    return (matches.length ? `<div class="episodeMatches">${matches.join("")}</div>` : "") +
+      row("", items, "", page === "Movies" ? "cinema" : "poster");
+  }
   const empty = page === "My List" && genre === "All";
-  return `<section class="empty">${icon(empty ? "bookmark" : "search")}<h2>${empty ? (listTab === "Saved" ? "Your list is empty" : "Nothing here yet") : "No matching titles"}</h2><p>${empty ? { Watching: "Start a preview to continue it here.", Completed: "Finish a preview to add it here.", Planned: "Save a title you haven’t started yet." }[listTab] || "Choose a title and select My List to keep it here." : "Try another title or clear the filters."}</p><button class="primary" data-act="${empty ? "Browse" : "reset"}">${empty ? "Browse titles" : "Clear filters"}</button></section>`;
+  return `<section class="empty">${icon(empty ? "bookmark" : "search")}<h2>${empty ? (listTab === "Saved" ? "Your list is empty" : "Nothing here yet") : "No matching titles"}</h2><p>${empty ? { Watching: "Start an episode or preview to continue it here.", Completed: "Finish an episode or preview to add it here.", Planned: "Save a title you haven’t started yet." }[listTab] || "Choose a title and select My List to keep it here." : "Try another title or clear the filters."}</p><button class="primary" data-act="${empty ? "Browse" : "reset"}">${empty ? "Browse titles" : "Clear filters"}</button></section>`;
 }
 function library() {
   const options = [
@@ -384,7 +418,7 @@ function library() {
   ];
   return `<div class="library ${page === "Search" ? "searchPage" : ""}"><div class="libraryHead"><h1 tabindex="-1">${page}</h1><label>${icon("sort")}<select aria-label="Sort titles">${["Featured", "A–Z", "Z–A"].map((o) => "<option " + (order === o ? "selected" : "") + ">" + o + "</option>").join("")}</select></label></div>
 ${page === "My List" ? listTabs(listTab) : ""}
-${page === "Search" ? '<button class="exitSearch" data-act="exitSearch">' + icon("close") + 'Close</button><label class="searchBox">' + icon("search") + '<input type="search" placeholder="Search titles, formats or genres" aria-label="Search anime titles"><span class="keyHelp">Arrow keys to browse &nbsp; Enter to open</span></label>' : ""}
+${page === "Search" ? '<button class="exitSearch" data-act="exitSearch">' + icon("close") + 'Close</button><label class="searchBox">' + icon("search") + '<input type="search" placeholder="Search titles, episodes or genres" aria-label="Search anime titles"><span class="keyHelp">Arrow keys to browse &nbsp; Enter to open</span></label>' : ""}
 ${options.length > 1 ? `<div class="filters" aria-label="Genre">${options.map((g) => '<button aria-pressed="' + (genre === g) + '" data-act="genre:' + g + '">' + g + "</button>").join("")}</div>` : ""}
 <span class="sr" role="status" id="status">${filtered().length} titles</span><div id="results">${results()}</div></div>`;
 }
@@ -442,9 +476,10 @@ ${mobileNavigation(page, icon)}<div id="feedback" role="status" hidden></div><fo
       $("#status").textContent = filtered().length + " titles";
     };
     field.onkeydown = (e) => {
-      if (e.key === "Enter") $('#results button[data-act^="detail"]')?.click();
+      const first = $("#results .sampleLink") || $('#results button[data-act^="detail"]');
+      if (e.key === "Enter") first?.click();
       if (e.key === "ArrowDown") {
-        $('#results button[data-act^="detail"]')?.focus();
+        first?.focus();
         e.preventDefault();
       }
     };
@@ -501,7 +536,7 @@ function details(id) {
     $("#guide").onchange = (e) => {
       if (e.target.id === "season") {
         selectedSeason[id] = Number(e.target.value);
-        $("#guide").innerHTML = episodeGuide(id, selectedSeason[id]);
+        $("#guide").innerHTML = episodeGuide(id, selectedSeason[id], controls.history());
         $("#season").focus({ preventScroll: true });
       }
     };
@@ -621,7 +656,7 @@ function watch(i, restart = false, startMuted = false) {
 <label>Captions<select id="captionChoice"><option value="off">Off</option><option value="standard">Standard</option><option value="large">Large</option><option value="contrast">High contrast</option></select></label>
 <h4>Jump to scene</h4>
 ${[[0, "Opening"], ...([1, 2, 3, 5].includes(i) ? [[3, "Character reveal"]] : []), [8, "Title sequence"]].map(([at, label]) => `<button class="chapterJump" data-at="${at}">${label} <span>${time(at)}</span></button>`).join("")}
-${episodeGuide(i) ? `<details class="panelGuide"><summary>Episode guide</summary><div id="panelEpisodes">${episodeGuide(i, selectedSeason[i])}</div></details>` : ""}
+${episodeGuide(i) ? `<details class="panelGuide"><summary>Episode guide</summary><div id="panelEpisodes">${episodeGuide(i, selectedSeason[i], controls.history())}</div></details>` : ""}
 <details><summary>Keyboard shortcuts</summary><p>K · Play or pause<br>← / → · Seek 5 seconds<br>C · Captions<br>M · Mute<br>F · Fullscreen</p></details>
 </section>
 <div class="stage"><div class="still ${wide(i)}" ${art(i)}></div><canvas width="960" height="540" aria-label="${name} animated preview"></canvas>${i === 5 ? '<video id="promoFilm" muted playsinline preload="metadata" aria-label="Neon Ronin preview" hidden></video><span id="mediaState" role="status" hidden></span>' : ""}<span class="sub" hidden></span><span class="seekFlash" role="status" hidden></span><button id="motion" hidden>Play animation</button><button class="centerPlay" aria-label="Play">${icon("play")}</button>
@@ -660,8 +695,6 @@ ${next ? `<section class="upNext" hidden aria-label="Next preview">
   if (!["standard", "large", "contrast"].includes(captionStyle)) captionStyle = "standard";
   const c = $(".stage canvas"),
     g = c.getContext("2d"),
-    w = c.width,
-    h = c.height,
     bar = $(".controls input"),
     audio = window.AudioContext ? new AudioContext() : null;
   let t = restart ? 0 : progress[i] || 0,
@@ -673,8 +706,17 @@ ${next ? `<section class="upNext" hidden aria-label="Next preview">
   // The packaged short is silent. Its media clock drives the same score,
   // captions and controls as the remaining procedural previews.
   const video = i === 5 ? $("#promoFilm") : null;
-  let native = Boolean(video?.canPlayType);
+  let native = !root.dataset.catalog && Boolean(video?.canPlayType);
   let buffering = native, loadTimer, playAttempt = 0;
+  function syncAudio() {
+    if (!audio || disposed || audio.state === "closed") return;
+    const silent = paused || muted || (native && buffering);
+    const transition = silent ? audio.suspend() : audio.resume();
+    transition.catch(error => {
+      // Closing a player can reject an in-flight suspend or resume.
+      if (!disposed && audio.state !== "closed") throw error;
+    });
+  }
   let hls = native && !root.dataset.promo &&
     Boolean(video.canPlayType("application/vnd.apple.mpegurl"));
   function mediaStatus(message) {
@@ -703,14 +745,14 @@ ${next ? `<section class="upNext" hidden aria-label="Next preview">
     }
     releaseFilm();
     last = performance.now();
-    if (!paused && !muted) audio?.resume();
+    syncAudio();
     mediaStatus("Video unavailable. Using the animated preview.");
     loadTimer = setTimeout(() => mediaStatus(""), 3500);
     if (paused) draw(last);
   }
   function waitForFilm() {
     buffering = true;
-    audio?.suspend();
+    syncAudio();
     mediaStatus("Loading preview…");
     clearTimeout(loadTimer);
     loadTimer = setTimeout(recoverFilm, 9000);
@@ -744,7 +786,7 @@ ${next ? `<section class="upNext" hidden aria-label="Next preview">
       buffering = false;
       video.hidden = false;
       mediaStatus("");
-      if (!muted && !paused) audio?.resume();
+      syncAudio();
     };
     video.onpause = () => {
       if (!paused && !video.ended && !buffering && !disposed) toggle();
@@ -930,8 +972,7 @@ ${next ? `<section class="upNext" hidden aria-label="Next preview">
       frame = requestAnimationFrame(draw);
     } else cancelAnimationFrame(frame);
     if (paused) checkpoint();
-    if (paused) audio?.suspend();
-    else if (!muted) audio?.resume();
+    syncAudio();
   }
   function draw(now) {
     if (disposed) return;
@@ -1074,7 +1115,7 @@ ${next ? `<section class="upNext" hidden aria-label="Next preview">
   panel.onchange = (event) => {
     if (event.target.id !== "season") return;
     selectedSeason[i] = Number(event.target.value);
-    $("#panelEpisodes").innerHTML = episodeGuide(i, selectedSeason[i]);
+    $("#panelEpisodes").innerHTML = episodeGuide(i, selectedSeason[i], controls.history());
     $("#season").focus({ preventScroll: true });
   };
   panel.onclick = (event) => {
@@ -1102,8 +1143,7 @@ ${next ? `<section class="upNext" hidden aria-label="Next preview">
     $("#sound").innerHTML = icon(muted ? "silent" : "audio");
     $("#sound").setAttribute("aria-label", muted ? "Unmute" : "Mute");
     level.disabled = muted;
-    if (muted) audio?.suspend();
-    else if (!paused) audio?.resume();
+    syncAudio();
   };
   if (muted) {
     $("#sound").innerHTML = icon("silent");
@@ -1177,6 +1217,7 @@ ${next ? `<section class="upNext" hidden aria-label="Next preview">
   if (native) loadFilm();
   frame = requestAnimationFrame(draw);
   dispose = () => {
+    if (disposed) return;
     disposed = true;
     clearTimeout(loadTimer);
     releaseFilm();
@@ -1191,7 +1232,7 @@ ${next ? `<section class="upNext" hidden aria-label="Next preview">
     if (document.fullscreenElement === screen) document.exitFullscreen();
     cancelAnimationFrame(frame);
     clearTimeout(idle);
-    audio?.close();
+    if (audio && audio.state !== "closed") audio.close();
     document.removeEventListener("keydown", key);
     checkpoint();
     render();
@@ -1329,6 +1370,7 @@ document.addEventListener("click", (e) => {
       "",
       "Profiles and preferences",
     );
+    viewer?.mount($(".profiles"));
     $("#autoplay").onchange = (e) => {
       autoplay = e.target.checked;
       previewAfterProfile = autoplay;
@@ -1345,17 +1387,8 @@ document.addEventListener("click", (e) => {
     };
   }
   if (a === "switch") {
-    profile = id;
-    selectedSeason = {};
-    autoNext = read("autoNext", false) === true;
+    loadProfile(id);
     write("activeProfile", id);
-    saved = read("saved", []);
-    progress = read("progress", {});
-    lastPlayed = read("lastPlayed", {});
-    finished = read("finished", []);
-    recent = read("recent", []);
-    autoplay = read("autoplay", false);
-    captions = read("captions", false);
     listTab = "Saved";
     genre = "All";
     query = "";
@@ -1471,7 +1504,7 @@ document.addEventListener("keydown", (e) => {
   if (!catalog || dialog.open) return;
   if (page === "Search" && e.target.closest?.("#results") &&
       ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(e.key)) {
-    const items = [...document.querySelectorAll('#results button[data-act^="detail:"]')];
+    const items = [...document.querySelectorAll('#results .sampleLink, #results button[data-act^="detail:"]')];
     const current = items.indexOf(e.target);
     if (current < 0) return;
     e.preventDefault();
@@ -1494,9 +1527,59 @@ root.innerHTML =
   '<div class="skeleton" role="status" aria-label="Loading titles"><div></div>' +
   "<i></i>".repeat(6) +
   "</div>";
+function loadProfile(id) {
+    profile = id;
+    selectedSeason = {};
+    autoNext = read("autoNext", false) === true;
+    saved = read("saved", []);
+    progress = read("progress", {});
+    lastPlayed = read("lastPlayed", {});
+    finished = read("finished", []);
+    recent = read("recent", []);
+    autoplay = read("autoplay", false);
+    captions = read("captions", false);
+}
 fetch(root.dataset.catalog || "/catalog.json")
-  .then((r) => r.json())
-  .then((data) => {
+  .then((r) => {
+    if (r.ok === false) throw Error("Catalog unavailable");
+    return r.json();
+  })
+  .then(async (data) => {
+    if (root.dataset.catalog) {
+      try {
+        const { connect } = await import("/viewer.js");
+        const session = await connect();
+        if (session.signedIn) viewer = session;
+        else viewer = { mount: session.mount };
+      } catch {
+        // A failed session lookup is not proof the visitor is a guest.
+        const temporary = names.map(() => ({}));
+        let edited = false;
+        const retry = document.createElement("button");
+        retry.id = "syncWarning";
+        retry.textContent = "Account unavailable. Changes last until reload. Retry";
+        retry.onclick = () => {
+          if (!edited || confirm("Discard temporary changes and retry account loading?")) location.reload();
+        };
+        document.body.append(retry);
+        viewer = {
+          read: (slot, key, fallback) => temporary[slot][key] ?? fallback,
+          write(slot, key, value) {
+            edited = true;
+            temporary[slot][key] = structuredClone(value);
+          },
+          mount(container) {
+            container.querySelector("p").textContent = "Account unavailable. Changes last until reload.";
+            const button = document.createElement("button");
+            button.className = "primary";
+            button.textContent = "Retry account";
+            button.onclick = retry.onclick;
+            container.append(button);
+          },
+        };
+      }
+      if (viewer.read) loadProfile(profile);
+    }
     catalog = data
       .filter((s) => Number.isInteger(s.id) && s.id >= 0 && s.id < 12)
       .map((s) => ({
@@ -1506,10 +1589,22 @@ fetch(root.dataset.catalog || "/catalog.json")
         genre: escapeText(s.genre),
         type: escapeText(s.type),
       }));
+    for (const s of catalog) {
+      setEpisodes(s.id, s.seasons?.map(season => season.map(escapeText)), s.samples);
+    }
     featured = featured.filter((id) => catalog.some((s) => s.id === id));
+    if (!featured.length) featured = catalog.filter(s => s.id < 10).map(s => s.id);
     if (!featured.length) featured = catalog.map((s) => s.id);
-    if (!catalog.length) throw Error("Empty catalog");
+    if (!catalog.length) {
+      catalog = null;
+      root.innerHTML = '<div class="loading" role="status">No titles published yet<button class="primary" data-act="retry">Refresh</button></div>';
+      return;
+    }
     render();
+    if (root.dataset.catalog && !viewer?.signedIn && new URLSearchParams(location.search).has("signin")) {
+      $("header .profile").click();
+      $(".accountForm input")?.focus();
+    }
   })
   .catch(
     () =>

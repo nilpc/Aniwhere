@@ -1,11 +1,18 @@
 "use client";
 import { animate } from "framer-motion";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Component, type ReactNode, lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PromoProps } from "../promos/SpotlightPromo";
 
 const PromoPlayer = lazy(() => import("./PromoPlayer"));
 type Spotlight = PromoProps & { host: HTMLElement };
+// A failed optional promo chunk should leave the catalog and static art intact.
+class PromoBoundary extends Component<{children: ReactNode}> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
 export default function MotionLayer() {
   const [promo, setPromo] = useState<Spotlight | null>(null);
   useEffect(() => {
@@ -105,14 +112,11 @@ export default function MotionLayer() {
   }, []);
   return promo
     ? createPortal(
-        <Suspense fallback={null}>
-          <PromoPlayer
-            key={promo.id}
-            id={promo.id}
-            name={promo.name}
-            accent={promo.accent}
-          />
-        </Suspense>,
+        <PromoBoundary key={promo.id}>
+          <Suspense fallback={null}>
+            <PromoPlayer id={promo.id} name={promo.name} accent={promo.accent} />
+          </Suspense>
+        </PromoBoundary>,
         promo.host,
       )
     : null;

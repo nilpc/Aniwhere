@@ -27,7 +27,7 @@ http
     if (Object.hasOwn(files, url)) {
       res.setHeader("Content-Type", files[url]);
       return res.end(
-        await readFile(new URL("./apps/web/public" + url, import.meta.url)),
+        await readFile(new URL(url.startsWith("/media/") ? "./infra/fixtures/neon-ronin.m3u8" : "./apps/web/public" + url, import.meta.url)),
       );
     }
     res.writeHead(404).end();

@@ -1,0 +1,35 @@
+{
+  admin off
+  log {
+    exclude http.log.error
+  }
+  auto_https disable_redirects
+}
+
+{$PUBLIC_ORIGIN} {
+  header Strict-Transport-Security "max-age=31536000"
+  header X-Content-Type-Options nosniff
+  header -Server
+
+  # Keep local demo art and the image optimizer off the public gateway.
+  @demo path /hero.* /season.* /atlas.* /scenes.* /media/* /_next/image
+  handle @demo {
+    respond 404
+  }
+  handle /api/stream/* {
+    reverse_proxy media:3078
+  }
+  handle /api/* {
+    request_body {
+      max_size 16KB
+    }
+    reverse_proxy web:3000 {
+      header_up X-Real-IP {remote_host}
+    }
+  }
+  handle {
+    reverse_proxy web:3000 {
+      header_up X-Real-IP {remote_host}
+    }
+  }
+}

@@ -1,0 +1,38 @@
+services:
+  migrate:
+    build:
+      args:
+        OMIT_DEMO: "1"
+  api:
+    environment:
+      LOCAL_MEDIA_PORT: !reset null
+    build:
+      args:
+        OMIT_DEMO: "1"
+  web:
+    environment:
+      LOCAL_MEDIA_PORT: !reset null
+    build:
+      args:
+        OMIT_DEMO: "1"
+    ports: !reset []
+  media:
+    ports: !reset []
+    volumes: !override
+      - objects:/home/node:ro
+      - ./infra/media.mjs:/app/infra/media.mjs:ro
+      - ./tools/clip.mjs:/app/tools/clip.mjs:ro
+  edge:
+    image: caddy:2-alpine
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set an approved HTTPS origin}
+    ports:
+      - "127.0.0.1:${EDGE_PORT:-443}:${EDGE_PORT:-443}"
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - edgecerts:/data
+    depends_on:
+      web:
+        condition: service_healthy
+volumes:
+  edgecerts:

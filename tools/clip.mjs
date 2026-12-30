@@ -1,13 +1,13 @@
 import { createReadStream, statSync } from "node:fs";
 import { pipeline } from "node:stream";
 
-const clip = new URL("../apps/web/public/media/neon-ronin.mp4", import.meta.url);
-export function serveClip(req, res) {
+const preview = new URL("../infra/fixtures/neon-ronin.mp4", import.meta.url);
+export function serveClip(req, res, clip = preview, type = "video/mp4") {
   const size = statSync(clip).size;
   const range = req.headers.range;
   let start = 0, end = size - 1;
   res.setHeader("Accept-Ranges", "bytes");
-  res.setHeader("Content-Type", "video/mp4");
+  res.setHeader("Content-Type", type);
   if (range) {
     const match = /^bytes=(\d*)-(\d*)$/.exec(range);
     if (!match || !(match[1] || match[2])) return invalid();

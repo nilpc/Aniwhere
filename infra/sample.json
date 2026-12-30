@@ -1,0 +1,12 @@
+{
+  "key": "neon-ronin-s1e3",
+  "titleId": 5,
+  "season": 1,
+  "number": 3,
+  "source": "fixtures/neon-ronin.mp4",
+  "audio": "silence",
+  "captions": "neon-ronin.vtt",
+  "introStart": 0,
+  "introEnd": 3,
+  "creditsStart": 12
+}

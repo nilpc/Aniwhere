@@ -1,0 +1,7 @@
+services:
+  api:
+    image: ${PREVIOUS_API:?Set PREVIOUS_API to the prior API image}
+    pull_policy: never
+  web:
+    image: ${PREVIOUS_WEB:?Set PREVIOUS_WEB to the prior web image}
+    pull_policy: never

@@ -41,7 +41,7 @@ writeFileSync(
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aniwhere</title><style>' +
     css +
     '</style></head><body><div id="ani" data-promo="data:video/mp4;base64,' +
-    read("media/neon-ronin.mp4", "base64") + '"></div>' +
+    readFileSync("infra/fixtures/neon-ronin.mp4", "base64") + '"></div>' +
     motion +
     '<script type="module">' +
     js +

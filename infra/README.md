@@ -1,0 +1,9 @@
+# Local episode fixture
+
+Neon Ronin is an original Aniwhere concept short. It stands in for Ghosts of Tokyo, season 1 episode 1, for local testing. It contains no third-party footage, dialogue or music. The project identifies its artwork as generated for Aniwhere. This fixture does not grant a license to redistribute the artwork.
+
+The source is the NeonRonin composition in apps/web/promos, the canvas drawing in apps/web/components/streaming.ts and the project artwork in apps/web/public/hero.webp. The existing tools/package-promo.mjs packages the silent 450-frame render as H.264 fragmented MP4 with an HLS byte-range playlist in infra/fixtures. The English WebVTT file here describes the visible scenes of the silent short. The separate preview player synthesizes sound in the browser.
+
+The second sample, A Blade in the Rain, is an original procedural animation. The renderer in tools/render-rain.cjs draws a skyline, shrine gate, sword, falling rain and reflections with Canvas. Its English cues describe the silent action. To regenerate the second short and both 5 × 3 thumbnail sheets, use the Playwright setup in the project README and run `node tools/render-rain.cjs` from the repository root. The script uses the same FFmpeg configuration as the first sample and extracts one preview frame per second from the finished MP4 files.
+
+The local Compose service mounts the fixture files read-only. Browser requests go directly to the loopback media port. The service accepts the configured local web origins and asks the API to verify the login, playback session, requested asset and publication status for each file request. It serves the two samples and the exact object lists registered by the [publisher](delivery.md). The offline preview is independent of the signed-in service. Use only project-owned test media here.

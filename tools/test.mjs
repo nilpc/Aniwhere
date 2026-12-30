@@ -541,3 +541,21 @@ assert.equal(node(".controls input").value, 8);
 click("close");
 assert.equal(JSON.parse(values.progress)[5], 8);
 console.log("Native clock, buffering, HLS fallback, seek, replay, media disposal and offline recovery passed");
+
+// Closing during buffering can reject a pending Web Audio transition.
+let closed = 0;
+app.AudioContext = app.window.AudioContext = class {
+  suspend() {
+    return new Promise((_, reject) => { this.reject = reject; });
+  }
+  close() {
+    closed++;
+    this.state = "closed";
+    this.reject(new Error("AudioContext is closed."));
+  }
+};
+click("play:5");
+click("close");
+await new Promise(resolve => setImmediate(resolve));
+assert.equal(closed, 1);
+console.log("Closing with a pending audio transition passed");

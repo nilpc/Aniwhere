@@ -4,7 +4,18 @@
     "title": "Frostbound",
     "genre": "Fantasy",
     "type": "Series",
-    "story": "A storm chaser inherits the power to freeze time. Each second he steals brings the mountain spirits closer."
+    "story": "A storm chaser inherits the power to freeze time. Each second he steals brings the mountain spirits closer.",
+    "seasons": [
+      [
+        "The First Freeze",
+        "A Second Borrowed",
+        "Mountain Echoes"
+      ],
+      [
+        "The Long Thaw",
+        "White Silence"
+      ]
+    ]
   },
   {
     "id": 1,
@@ -18,28 +29,60 @@
     "title": "Violet Circuit",
     "genre": "Sci-Fi",
     "type": "Series",
-    "story": "A street racer slips through the city’s surveillance grid to deliver a memory someone killed to erase."
+    "story": "A street racer slips through the city’s surveillance grid to deliver a memory someone killed to erase.",
+    "seasons": [
+      [
+        "Dead Drop",
+        "No Signal",
+        "Last Exit"
+      ]
+    ]
   },
   {
     "id": 3,
     "title": "Wildwood",
     "genre": "Fantasy",
     "type": "Series",
-    "story": "An archer follows a white stag beyond the last marked trail, into a forest that remembers her name."
+    "story": "An archer follows a white stag beyond the last marked trail, into a forest that remembers her name.",
+    "seasons": [
+      [
+        "Beyond the Trail",
+        "The White Stag",
+        "Root and Stone"
+      ]
+    ]
   },
   {
     "id": 4,
     "title": "Sky Corsairs",
     "genre": "Adventure",
     "type": "Series",
-    "story": "A runaway pilot gathers an unlikely crew to chart the floating islands above a sea of clouds."
+    "story": "A runaway pilot gathers an unlikely crew to chart the floating islands above a sea of clouds.",
+    "seasons": [
+      [
+        "Lift Off",
+        "The Hidden Archipelago",
+        "Storm Front"
+      ]
+    ]
   },
   {
     "id": 5,
     "title": "Neon Ronin",
     "genre": "Action",
     "type": "Series",
-    "story": "In a neon-drenched Tokyo where machines rule the streets, a lone samurai hunts the ghosts of his past."
+    "story": "In a neon-drenched Tokyo where machines rule the streets, a lone samurai hunts the ghosts of his past.",
+    "seasons": [
+      [
+        "Ghosts of Tokyo",
+        "A Blade in the Rain",
+        "The Silent District"
+      ],
+      [
+        "After Midnight",
+        "The Last Signal"
+      ]
+    ]
   },
   {
     "id": 6,
@@ -60,14 +103,28 @@
     "title": "Breakwater",
     "genre": "Sports",
     "type": "Series",
-    "story": "A rookie surfer enters a midnight race to save the coastal club that raised him."
+    "story": "A rookie surfer enters a midnight race to save the coastal club that raised him.",
+    "seasons": [
+      [
+        "High Tide",
+        "Undertow",
+        "The Night Race"
+      ]
+    ]
   },
   {
     "id": 9,
     "title": "Eclipse Court",
     "genre": "Fantasy",
     "type": "Series",
-    "story": "On the night of a blood moon, the queen’s last knight must choose between her crown and her missing sister."
+    "story": "On the night of a blood moon, the queen’s last knight must choose between her crown and her missing sister.",
+    "seasons": [
+      [
+        "Oath of Blood",
+        "A Missing Crown",
+        "The Red Moon"
+      ]
+    ]
   },
   {
     "id": 10,

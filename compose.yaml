@@ -1,4 +1,81 @@
 services:
+  snapshot:
+    profiles: ["ops"]
+    build: ./infra/backup
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=1g
+    environment:
+      PGHOST: db
+      PGUSER: aniwhere_backup
+      PGDATABASE: aniwhere
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      AWS_ACCESS_KEY_ID: ${BACKUP_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_SECRET_ACCESS_KEY:-}
+    volumes:
+      - objects:/objects:ro
+      - backupkey:/keys/aniwhere_backup:ro
+    depends_on:
+      db:
+        condition: service_healthy
+  migrate:
+    build:
+      context: .
+      args:
+        APP: api
+    entrypoint: ["node","dist/migrate.js"]
+    environment:
+      PGHOST: db
+      PGUSER: aniwhere
+      PGDATABASE: aniwhere
+      PGPASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+    volumes:
+      - backupkey:/keys/aniwhere_backup
+      - appkey:/keys/aniwhere_app
+      - publishkey:/keys/aniwhere_publish
+    depends_on:
+      db:
+        condition: service_healthy
+  publisher:
+    profiles: ["ops"]
+    build:
+      context: .
+      target: publisher
+      args:
+        APP: api
+    environment:
+      PGHOST: db
+      PGUSER: aniwhere_publish
+      PGDATABASE: aniwhere
+      PG_PASSWORD_FILE: /keys/aniwhere_publish/password
+    volumes:
+      - publishkey:/keys/aniwhere_publish:ro
+      - ${PUBLISH_INPUT:-./infra}:/input:ro
+      - objects:/home/node
+    depends_on:
+      api:
+        condition: service_healthy
+  media:
+    image: node:22-alpine
+    user: node
+    read_only: true
+    working_dir: /app
+    command: ["node", "infra/media.mjs"]
+    environment:
+      WEB_PORT: ${WEB_PORT:-3000}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+    volumes:
+      - objects:/home/node:ro
+      - ./infra:/app/infra:ro
+      - ./tools/clip.mjs:/app/tools/clip.mjs:ro
+    ports:
+      - "127.0.0.1:${MEDIA_PORT:-3078}:3078"
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3078/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      retries: 15
   db:
     image: postgres:17-alpine
     environment:
@@ -17,10 +94,18 @@ services:
         APP: api
     environment:
       PGHOST: db
-      PGUSER: aniwhere
+      PGUSER: aniwhere_app
       PGDATABASE: aniwhere
-      PGPASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      PG_PASSWORD_FILE: /keys/aniwhere_app/password
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+      LOCAL_MEDIA_PORT: ${MEDIA_PORT:-3078}
+    volumes:
+      - appkey:/keys/aniwhere_app:ro
     depends_on:
+      migrate:
+        condition: service_completed_successfully
+      media:
+        condition: service_healthy
       db:
         condition: service_healthy
     healthcheck:
@@ -34,8 +119,10 @@ services:
         APP: web
     environment:
       CATALOG_URL: http://api:3001/catalog
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+      LOCAL_MEDIA_PORT: ${MEDIA_PORT:-3078}
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
     depends_on:
       api:
         condition: service_healthy
@@ -45,3 +132,7 @@ services:
       retries: 15
 volumes:
   dbdata:
+  backupkey:
+  appkey:
+  publishkey:
+  objects:
