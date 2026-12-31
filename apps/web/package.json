@@ -18,6 +18,11 @@
     "react-dom": "^19.2.0",
     "remotion": "4.0.552"
   },
+  "overrides": {
+    "@remotion/renderer": {
+      "ws": "8.23.4"
+    }
+  },
   "devDependencies": {
     "@remotion/cli": "4.0.552",
     "@types/node": "^22",
